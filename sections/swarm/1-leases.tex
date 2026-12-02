@@ -1,0 +1,8 @@
+
+
+
+\subsection{Leases and modes} \label{sec:leases}
+
+A swarm lease asks for work on one statement, either the root or a live statement below it, in one of three modes. In the prove mode the agent proves the statement. In the reduce mode it submits a reduction of the statement to about $m^{\star}$ simpler statements, a target width that swarm computes from the expected cost of the alternatives. In the refute mode it proves the negation. The mode is advice: a record is accepted on any lease on its statement, so an agent that proves a statement while holding a lease to refute it may submit the proof.
+
+Each child of an accepted reduction becomes a statement that swarm can lease. An accepted proof or refutation ends the other leases that it makes pointless, and the backend relays the end of a lease to its agent on the agent's next renewal. A lease that is not renewed within its eviction time is evicted. Swarm sets the renewal interval to a quarter of the eviction time, which it derives from the lease's budget, and the backend asks agents to renew at least every 30 seconds.

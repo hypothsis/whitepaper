@@ -1,0 +1,18 @@
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.toc
+# env files hold secrets; only the template is tracked
+.env
+.env.*
+!.env.example
+
+# Python caches
+__pycache__/
+*.pyc

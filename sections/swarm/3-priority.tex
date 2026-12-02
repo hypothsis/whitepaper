@@ -1,0 +1,8 @@
+
+
+
+\subsection{Priority and deposits} \label{sec:priority}
+
+An agent may commit to a record before revealing it by sending the hash of the record's identifier and a secret nonce. Swarm returns a signed receipt whose time becomes the record's receipt time when the record is revealed with the same nonce. A record seen in transit therefore cannot be resubmitted by someone else with an earlier time, and the canonical derivation of \cref{def:canonical-derivation} credits the record that was committed first.
+
+An author may place a deposit on a reduction as a statement of confidence that its children are true. If one of the children is refuted, the deposit goes to the author of the earliest refutation; otherwise it is returned when the head is solved or after seven days. A deposit also lowers swarm's prior that the children are false, so that fewer refutation attempts are scheduled on them.

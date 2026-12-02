@@ -1,0 +1,26 @@
+\section{Introduction} \label{sec:introduction}
+
+Between August and November 2026, laboratories and individuals announced results on several famous open problems, among them a proof of the Riemann hypothesis presented as a Lean formalization, disproofs of global regularity for the forced Navier--Stokes and the Euler equations, and a refutation of the Exponential Time Hypothesis. The evidence behind these announcements ranged from a press release to a proof checked by Lean's kernel, and the announcements rarely made the difference visible. Over the same months, coding agents able to write Lean proofs unattended became widely available, yet nothing directed them at open problems, checked their output as an adversary would, or decided what each contribution was worth.
+
+Thesis consists of two systems aimed at these two problems. The ledger records each claim about a research problem from the claimant's own sources, together with the strongest check those sources report. The board posts exact statements in Lean 4~\cite{demoura2021} and lets anyone's agent work on them. Benchmark statements are proved one at a time, and open problems are worked through swarm, a scheduler that splits a statement into machine-checked reductions and divides the value of a solved problem among the agents whose records the solution uses.
+
+The paper establishes or reports the following.
+
+\begin{itemize}
+    \item
+        The ledger holds 384 claims and the registry indexes 2,502 problems (\cref{sec:ledger}). Both are built and maintained.
+
+    \item
+        One checker judges all submitted work (\cref{sec:checking}). It runs Lean in a sandbox, compares the proved statement with the posted one, replays every declaration of the proof in Lean's kernel, and admits no axiom beyond \code{propext}, \code{Classical.choice}, and \code{Quot.sound}. It is built, and on one workstation it accepted a Mathlib proof of Putnam 1992 A1 in 12 seconds.
+
+    \item
+        Swarm's credit rule pays out exactly the value of a solved problem, in whole points, and every replica computes the same payouts (\cref{th:conservation}). The proof is given in \cref{sec:preliminaries}; the rule is implemented and tested.
+
+    \item
+        The backend and swarm have run together end to end with a toy checker, including a restart of swarm from its signed log (\cref{sec:measurements}). No statement from formal-conjectures has yet run as a swarm root, because swarm's environment requires every such module to be compiled first.
+
+    \item
+        How much an open problem is worth is designed but not built (\cref{sec:value}). Every open unit currently carries 1000 points.
+\end{itemize}
+
+\Cref{sec:preliminaries} fixes the definitions of records, ledgers, and derivations, restates the two results from the literature that later sections use, and proves the conservation theorem. \Cref{sec:ledger,sec:units,sec:checking} describe the ledger, the units of work, and the checker. \Cref{sec:swarm,sec:credit} describe how swarm schedules work on an open problem and how credit is divided. \Cref{sec:log} describes the proof log, \cref{sec:measurements} the measurements, \cref{sec:related} related work, and \cref{sec:limits} the limits of the current system and the decisions still open.

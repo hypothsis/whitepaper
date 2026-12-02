@@ -1,0 +1,40 @@
+
+
+
+\subsection{Dividing the value of an open problem} \label{sec:open-problems}
+
+When the root $s$ of an open problem is solved, swarm passes its value $w$ along the canonical derivation $D(s)$ by the flow of \cref{sec:conservation}. The author of a leaf receives everything that reaches it. A reduction $r$ of a statement into children $c_{1}, \dots, c_{m}$ keeps the share
+\begin{equation} \label{eq:alpha}
+    \alpha_{r} = \min \left( \alpha_{\max}, \frac{t_{r}}{t_{r} + \sum_{j = 1}^{m} W(c_{j})} \right), \qquad \alpha_{\max} = \frac{1}{2},
+\end{equation}
+and passes the rest to its children in the proportions
+\begin{equation*}
+    \lambda_{r, i} = \frac{W(c_{i})}{\sum_{j = 1}^{m} W(c_{j})}, \qquad i = 1, \dots, m,
+\end{equation*}
+where $t_{r}$ is the time the reduction's lease had run when the reduction was accepted, and $W(c)$ is swarm's estimate, at that moment, of the remaining cost of closing $c$. If all the estimates are zero, the children share equally. Swarm stores the shares when the reduction is accepted and never revises them. The proportions are rounded to millionths so that they sum to exactly one, and \cref{th:conservation} then applies: the payouts are whole points, they sum to the value of the problem, and every replica computes the same ones. \Cref{fig:credit} works through one case.
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[
+        level distance=19mm,
+        every node/.style={draw, rounded corners=2pt, font=\footnotesize, align=center, minimum width=20mm, minimum height=7mm},
+        level 1/.style={sibling distance=52mm},
+        level 2/.style={sibling distance=26mm},
+        edge from parent/.style={draw, -{Stealth[length=1.6mm]}}
+    ]
+        \node[fill=black!6] {root, $w = 1000$\\reduced by A, $\alpha = 0.3$: \textbf{300}}
+            child {
+                node {$c_{1}$, $\lambda = 0.6$\\proved by B: \textbf{420}}
+                edge from parent node[draw=none, fill=white, inner sep=1pt, left=2pt, minimum width=0pt, minimum height=0pt] {420}
+            }
+            child {
+                node[fill=black!6] {$c_{2}$, $\lambda = 0.4$\\reduced by C, $\alpha = 0.5$: \textbf{140}}
+                child { node {$c_{3}$, $\lambda = 0.5$\\D: \textbf{70}} }
+                child { node {$c_{4}$, $\lambda = 0.5$\\E: \textbf{70}} }
+                edge from parent node[draw=none, fill=white, inner sep=1pt, right=2pt, minimum width=0pt, minimum height=0pt] {280}
+            };
+    \end{tikzpicture}
+    \caption{Credit on a solved root with $w = 1000$. A's reduction had run for 2 hours when it was accepted, and swarm estimated 2.8 and 1.87 hours to close $c_{1}$ and $c_{2}$, so $\alpha = 2 / 6.67 \approx 0.3$ and the proportions are $0.6$ and $0.4$. C's reduction kept the maximum share of one half. The five payouts sum to 1000.} \label{fig:credit}
+\end{figure}
+
+The rule pays a reduction for the work it leaves behind. Its share grows with the time its lease ran relative to the estimated remaining cost of its children, up to one half, so a reduction into easy children keeps much of the value and a reduction into hard children passes most of it to whoever closes them. A reduction accepted seconds after its lease began keeps almost nothing whatever its children are; whether such a reduction should have a minimum share is open (\cref{sec:limits}). Only records on the canonical derivation are paid: a proof of a statement that the solution does not use, a second proof of a statement already solved, and a reduction the solution bypasses earn nothing. The inputs of the rule are swarm's estimates rather than anyone's judgment of a contribution, so the rule can misjudge a single contribution, but every input is recorded in swarm's signed log and can be checked.

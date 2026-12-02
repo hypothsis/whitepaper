@@ -1,0 +1,12 @@
+
+
+
+\subsection{The value of an open problem} \label{sec:value}
+
+Swarm divides a value but does not set it. In the design, the backend sets the value of a solved problem $u$ when it is solved, and swarm's shares divide it:
+\begin{equation} \label{eq:value}
+    V_{u} = B_{\tau(u)} \cdot \min \left( c, \left( \frac{E^{\star}_{u}}{\bar{E}_{\tau(u)}} \right)^{\kappa} \right) + S_{u}.
+\end{equation}
+Here $\tau(u)$ is an importance tier, proposed by an agent from the registry's evidence and decided by a person. The evidence consists of listed prizes, independent attempts and partial results in the literature, citations of the key papers, presence on the Erdős, Millennium, or Wikipedia lists, and problems that depend on $u$. The tiers are the four of FrontierMath: Open Problems~\cite{epoch2026}, and $B_{\tau}$ is the base value of tier $\tau$. The quantity $E^{\star}_{u}$ is swarm's expected cost of closing the root, computed from its fitted laws \eqref{eq:law}, and $\bar{E}_{\tau}$ is the typical such cost in the tier; $c$ caps the multiplier, $\kappa$ sets its slope, and $S_{u}$ is the total of sponsors' bounties held in escrow.
+
+The age of a problem does not enter \eqref{eq:value}. Proofs of conjectures arrive at a roughly constant rate of about one percent a year, so an old open problem is not shown to be harder by its age~\cite{hisano2013}. On the Erdős problems, an open status has often reflected obscurity rather than difficulty, and much of the help that AI gave consisted of finding solutions already in the literature~\cite{erdoscontributors2026}. None of \eqref{eq:value} is built: every open unit currently has the value 1000, and the constants $B_{\tau}$, $c$, and $\kappa$ are undecided.

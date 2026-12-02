@@ -1,0 +1,95 @@
+\section{Preliminaries} \label{sec:preliminaries}
+
+This section defines records, ledgers, and derivations, restates from the literature the least-model property of Horn theories and the optimality of restarts for Las Vegas algorithms, and proves that the credit rule of \cref{sec:credit} conserves value (\cref{th:conservation}). The checker enters only through a verdict function $V$, so nothing here depends on Lean.
+
+
+
+\subsection{Records and the solved set} \label{sec:records}
+
+\begin{definition} \label{def:ledger}
+    Let $V(s, \pi) \in \{0, 1\}$ be the checker's verdict on a certificate $\pi$ for a statement $s$. A \textbf{leaf} is a pair $(s, \pi)$ with $V(s, \pi) = 1$. A \textbf{reduction} is a tuple $(s; c_{1}, \dots, c_{m}; \rho)$ with $m \geq 1$ and $V(c_{1} \to \dots \to c_{m} \to s, \rho) = 1$; the statement $s$ is its \textbf{head} and $c_{1}, \dots, c_{m}$ are its \textbf{children}. A \textbf{record} is a leaf or a reduction, and a \textbf{ledger} $L$ is a finite set of records. The \textbf{solved set} $\Sol(L)$ is the least set of statements that contains the statement of every leaf of $L$ and contains the head of every reduction of $L$ whose children it contains.
+\end{definition}
+
+A ledger is a set of propositional Horn clauses: a leaf is a fact and a reduction is a definite clause with the children as its body. The following is therefore the least-model theorem for definite clauses~\cite{vanemden1976} together with linear-time unit propagation~\cite{dowling1984}.
+
+\begin{proposition} \label{th:least-model}
+    For every ledger $L$, the set $\Sol(L)$ exists and is unique. Adding the records of $L$ one at a time in any order and closing under the reductions after each addition yields $\Sol(L)$, and $\Sol(L)$ can be computed in time linear in the total size of $L$. If $L \subseteq L'$, then $\Sol(L) \subseteq \Sol(L')$.
+\end{proposition}
+
+Two replicas holding the same records therefore report the same solved set, and accepting a record never removes a statement from it. If the checker is sound, every statement in $\Sol(L)$ is provable, by induction on the order in which statements enter it. Swarm's repository contains a Lean proof of soundness and monotonicity for its protocol (\code{lean/Collatz/Protocol.lean}). A statement $s$ is \textbf{refuted} when its negation $\neg s$ is solved. If the contradiction $\bot$ is solved, or both $s$ and $\neg s$ are, the checker is unsound for the environment, and swarm stops accepting records.
+
+
+
+\subsection{Derivations} \label{sec:derivations}
+
+\begin{definition} \label{def:canonical-derivation}
+    Order the records of $L$ by the time at which they were received, breaking ties by arrival sequence, and add them in that order. For each statement $t \in \Sol(L)$, its \textbf{support} is the record whose addition put $t$ into the solved set. For $s \in \Sol(L)$, the \textbf{canonical derivation} $D(s)$ is the set of supports of all statements reachable from $s$ by passing from the head of a support to its children.
+\end{definition}
+
+\begin{lemma} \label{th:derivation-acyclic}
+    Every statement reachable from $s$ in $D(s)$ has exactly one support in $D(s)$, and the relation from heads to children on $D(s)$ is acyclic.
+\end{lemma}
+
+\begin{proof}
+    A statement enters the solved set once, so it has one support. Let $\operatorname{rank}(t)$ be the position of $t$ in the sequence of statements listed in the order in which they entered the solved set; one addition may solve several statements by propagation, and they enter one after another. A reduction puts its head into the solved set only after all of its children are already there, so each child of a support has a strictly smaller rank than the support's head. Along every path from heads to children the rank strictly decreases, and a path that returned to a statement would have to increase it again. Hence the relation is acyclic, and every reachable statement has exactly one support in $D(s)$.
+\end{proof}
+
+
+
+\subsection{Conservation of credit} \label{sec:conservation}
+
+The credit rule assigns to each reduction $r$ of a derivation a share $\alpha_{r} \in [0, 1]$ and child proportions $\lambda_{r, 1}, \dots, \lambda_{r, m} \geq 0$ with $\sum_{i} \lambda_{r, i} = 1$; a leaf has $\alpha = 1$. These numbers are rationals, fixed when the record is accepted (\cref{sec:open-problems} gives the formulas). Given a value $w$ for a solved statement $s$, the \textbf{flow} visits the records of $D(s)$ heads before children, which \cref{th:derivation-acyclic} makes possible. It assigns weight $w$ to $s$ and, when it visits the support $r$ of a statement $t$ that has accumulated weight $w(t)$, pays $p(r) = \alpha_{r} w(t)$ to $r$ and adds $(1 - \alpha_{r}) \lambda_{r, i} w(t)$ to the weight of the child $c_{i}$.
+
+\begin{lemma} \label{th:flow}
+    The flow pays $\sum_{r \in D(s)} p(r) = w$, and every payment is nonnegative.
+\end{lemma}
+
+\begin{proof}
+    Let $\Phi$ be the sum of the payments made so far and the weights held by statements not yet visited. Before the first visit, $\Phi = w$. A visit to the support $r$ of $t$ removes $w(t)$ from the unvisited weights and adds $\alpha_{r} w(t)$ to the payments and
+    \begin{equation*}
+        \sum_{i = 1}^{m} (1 - \alpha_{r}) \lambda_{r, i} w(t) = (1 - \alpha_{r}) w(t)
+    \end{equation*}
+    to the weights of the children of $r$, none of which has been visited, since the flow visits heads before children. The visit therefore leaves $\Phi$ unchanged. After the last visit every reachable statement has been visited, because each has a support in $D(s)$ by \cref{th:derivation-acyclic}, so no weight remains and the payments sum to $w$. Each payment is a product of nonnegative numbers. This shows that the flow pays exactly $w$ in nonnegative amounts.
+\end{proof}
+
+Payments are made in whole points. Summing the flow's payments by author gives rational shares $q_{a} \geq 0$ with $\sum_{a} q_{a} = 1$ for a unit value. For an integer value $w$, the \textbf{largest-remainder apportionment} sets $n_{a} = \lfloor q_{a} w \rfloor$, computes the remainder $\ell = w - \sum_{a} n_{a}$, and adds one point to each of the $\ell$ authors with the largest fractional parts $q_{a} w - \lfloor q_{a} w \rfloor$, breaking ties by the author's identifier.
+
+\begin{theorem} \label{th:conservation}
+    Let $s$ be solved, let $w$ be a positive integer, and let the shares of the records in $D(s)$ be fixed. The apportioned payouts $n_{a}$ satisfy
+    \begin{enumerate}[(i)]
+        \item
+            $\sum_{a} n_{a} = w$;
+
+        \item
+            $\left| n_{a} - q_{a} w \right| < 1$ for every author $a$; and
+
+        \item
+            the payouts depend only on the records of $L$, their receipt times, their order in swarm's signed log, and their shares, and not on the order in which a replica received them.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \begin{enumerate}[(i)]
+        \item
+            By \cref{th:flow}, $\sum_{a} q_{a} w = w$, which is an integer, so $\ell = \sum_{a} \left( q_{a} w - \lfloor q_{a} w \rfloor \right)$ is a nonnegative integer. Adding one point to $\ell$ authors raises the sum of the $n_{a}$ from $w - \ell$ to $w$.
+
+        \item
+            Every fractional part is less than $1$, so $\ell$ is less than the number of authors with a nonzero fractional part, unless $\ell = 0$. The extra points therefore go only to authors with a nonzero fractional part, because these sort ahead of the others. Each $n_{a}$ is then $\lfloor q_{a} w \rfloor$ or $\lfloor q_{a} w \rfloor + 1$, with the latter only when $q_{a} w$ is not an integer, which gives $\left| n_{a} - q_{a} w \right| < 1$.
+
+        \item
+            \Cref{def:canonical-derivation} orders records by receipt time and then by arrival sequence. A replica builds its store by replaying swarm's signed log (\cref{sec:lease-log}), so its arrival sequence is the log's order, and $D(s)$ is the same on every replica. The flow on $D(s)$ uses only the fixed shares and exact rational arithmetic, and the apportionment breaks ties by identifier, so every step is a function of these data.
+    \end{enumerate}
+    This proves that the payouts are whole points summing to $w$, within one point of each author's exact share, and identical on every replica.
+\end{proof}
+
+\Cref{th:conservation} assumes the shares are fixed. In swarm the shares of a reduction are computed once, from swarm's estimates at the moment the reduction is accepted, and stored; a replica that replays swarm's signed log reproduces them (\cref{sec:lease-log}).
+
+
+
+\subsection{Restarts} \label{sec:restarts}
+
+An attempt that stops at the first certificate the checker accepts is a Las Vegas algorithm. Let $T$ be its running time, $F(t) = \Pr(T \leq t)$, and $c$ the start-up cost of an attempt. Running attempts with a fixed budget $t$ until one succeeds takes a geometric number of attempts with mean $1 / F(t)$, each of which costs $\min(T, t) + c$, so by Wald's identity the expected cost is
+\begin{equation} \label{eq:restart-cost}
+    E(t) = \frac{\mathbb{E} \left[ \min(T, t) \right] + c}{F(t)}.
+\end{equation}
+Luby, Sinclair, and Zuckerman~\cite{luby1993} show, for $c = 0$, that the best fixed budget minimizes \eqref{eq:restart-cost} over all restart strategies, and that when $F$ is unknown the universal sequence of budgets $t_{0} \cdot (1, 1, 2, 1, 1, 2, 4, \dots)$ has expected cost within a logarithmic factor of that optimum. Swarm uses both results (\cref{sec:budgets}); we do not prove their extension to $c > 0$ here.

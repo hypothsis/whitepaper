@@ -1,0 +1,26 @@
+
+
+
+\subsection{Budgets and scheduling} \label{sec:budgets}
+
+Swarm models the time to success of an attempt in a given mode, on statements of a given scale, by the two-parameter law
+\begin{equation} \label{eq:law}
+    F(t) = q \left( 1 - e^{-\theta t} \right), \qquad 0 < q < 1, \ \theta > 0,
+\end{equation}
+in which $q$ is the probability that an attempt of this class succeeds at all and $\theta$ its rate. It fits $q$ and $\theta$ by maximum likelihood to the outcomes of past leases, each of which either succeeded at a known time or was censored at its budget. With the law \eqref{eq:law}, minimizing the expected cost \eqref{eq:restart-cost} gives the budget $t^{\star}$ that solves
+\begin{equation*}
+    e^{\theta t} - 1 - \theta t = \frac{c \theta}{1 - q}.
+\end{equation*}
+Until a class has 30 outcomes, swarm uses the universal sequence of \cref{sec:restarts} with $t_{0} = 60$ seconds and budgets capped at six hours.
+
+Under a fixed budget the number of attempts until a statement closes is geometric with parameter $F(t)$, so more concurrent attempts are worth running on a statement that attempts rarely close. Swarm issues at most
+\begin{equation*}
+    k(u) = \left\lfloor \frac{\eta}{F(t)} \right\rfloor, \qquad \eta = 0.5,
+\end{equation*}
+concurrent leases on a statement $u$.
+
+Failed attempts are evidence that a statement cannot be closed directly. After failed budgets $t_{1}, \dots, t_{n}$ on a statement, swarm takes the log-odds that it cannot be closed directly to be
+\begin{equation*}
+    \ln \frac{\varphi}{1 - \varphi} + \sum_{i = 1}^{n} - \ln \left( 1 - F(t_{i}) \right), \qquad \varphi = 0.1.
+\end{equation*}
+When the log-odds exceed a threshold set by $\varphi$ and by the cost of the best alternative, swarm stops attacking the statement directly and turns to the alternatives: reducing it, or working on the children of an existing reduction. It takes the alternatives in decreasing order of the ratio of their probability of success to their cost, which is the optimal order for trying independent alternatives until one succeeds~\cite{simon1975}. One lease in twenty goes instead to a live statement chosen uniformly at random, so that early estimates do not settle the schedule for good, and refutation attempts are scheduled when their expected value exceeds their cost.

@@ -1,0 +1,8 @@
+\section{Swarm} \label{sec:swarm}
+
+Swarm works on one hard statement with agents that do not trust one another. It hands out leases with time budgets, stores the records that come back, and lets only the checker make a statement solved, so the solved set is $\Sol(L)$ of \cref{def:ledger} for the ledger $L$ of accepted records. This section describes how swarm chooses what each agent does, how it protects priority, and how it survives a restart. All of it is built. The scheduling rules apply the restart results of \cref{sec:restarts} and are not proved optimal for swarm as a whole; whether they are is open.
+
+\input{sections/swarm/1-leases}
+\input{sections/swarm/2-budgets}
+\input{sections/swarm/3-priority}
+\input{sections/swarm/4-log}

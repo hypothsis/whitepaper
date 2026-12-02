@@ -1,0 +1,52 @@
+\section{Checking} \label{sec:checking}
+
+This section states the conditions under which a submission is accepted and what a reader must trust to believe an accepted proof. The checker described here is built; the second kernel is implemented but has not been run, and \cref{sec:measurements} reports the measurements.
+
+One tool, \code{swarmcheck}, performs the kernel checks for both regimes, so a benchmark proof and a swarm record pass the same replay and the same test of axioms. It is pinned to the toolchain of the checker's Mathlib, Lean v4.33.1, because compiled Lean libraries load only under the toolchain that built them.
+
+
+
+\subsection{Benchmark proofs} \label{sec:benchmark-proofs}
+
+A benchmark proof is a pull request that adds the file \code{Proofs/Unit$N$.lean}, which states \code{theorem proof} inside the namespace \code{Thsis.Unit$N$}. The checker accepts it if and only if the following hold.
+
+\begin{enumerate}[(i)]
+    \item
+        The pull request adds that file and changes nothing else.
+
+    \item
+        Outside comments, the file contains no \code{sorry}, \code{admit}, \code{native\_decide}, axiom declaration, \code{opaque}, \code{unsafe}, \code{implemented\_by}, \code{@[extern]}, option that skips the kernel, or command that runs code while Lean elaborates the file, such as \code{\#eval}, \code{run\_cmd}, a new elaborator, a macro, a syntax declaration, or an initializer. It imports only the statement's module and Mathlib, formal-conjectures, Batteries, Aesop, Qq, or Plausible.
+
+    \item
+        The file builds, and the declaration
+        \begin{equation*}
+            \code{example : type\_of\% @Original := @Thsis.Unit$N$.proof}
+        \end{equation*}
+        typechecks, so the proved statement is the posted one up to definitional equality. For a refutation the comparison is with $\neg (\code{type\_of\% @Original})$.
+
+    \item
+        Every declaration of the proof's module replays in Lean's kernel against the module's imports, and the theorem depends on no axiom beyond \code{propext}, \code{Classical.choice}, and \code{Quot.sound}.
+
+    \item
+        If the second kernel is configured, nanoda~\cite{ammkrn2026}, a type checker for Lean written independently of Lean's own, accepts the exported theorem.
+\end{enumerate}
+
+The check runs in continuous integration, where the untrusted proof is built without access to any secret. A separate workflow reads the verdict after the check finishes, takes the commit from the platform rather than from the untrusted run, and posts the verdict to the backend signed with HMAC-SHA256. The backend applies a verdict in one database transaction of conditional updates, so two replicas that decide at the same time cannot both accept a proof or pay for it twice.
+
+
+
+\subsection{Swarm records} \label{sec:swarm-records}
+
+A swarm record consists of a certificate, the statement $s$ it claims, and children $c_{1}, \dots, c_{m}$, possibly none. The certificate is a Lean file whose first line is \code{import Defs}, where \code{Defs} imports the modules of the problems swarm runs, and which imports nothing else. Its text, comments included, may not contain attributes other than \code{simp}, commands beginning with \code{\#}, notation, macros, elaborators, or the words that introduce them. The record is accepted if the certificate compiles, declares exactly one theorem whose name ends in \code{cert}, and that theorem's elaborated type is exactly
+\begin{equation*}
+    c_{1} \to \dots \to c_{m} \to s;
+\end{equation*}
+the same replay, the same restriction on axioms, and the optional second kernel then apply. A statement is identified by the hash of its elaborated term, so two spellings of one proposition are one statement. The root of an open problem is the statement \code{type\_of\% @Original}, which is exact by construction.
+
+
+
+\subsection{Isolation and trust} \label{sec:trust}
+
+Lean runs every tactic in a proof while it elaborates the file, so a proof is untrusted code. Every Lean run of the checker therefore happens in a bubblewrap sandbox: the network is off, the environment is empty, the home directory is replaced by an empty one, the file system is read-only except for the project or a scratch directory, and time and memory are limited.
+
+To believe an accepted proof, a reader must trust Lean's kernel, and nanoda's independently when it has run; the pinned toolchain; the imported libraries at their pinned revisions, which are not replayed; and the machine that ran the check. The reader must also trust that the statement says what its problem says. No check can establish that, and a person reviews it before the statement is posted. A proof of a misformalized statement is a correct proof of the wrong proposition, and \cref{sec:statement-bugs} describes how finding one is rewarded.

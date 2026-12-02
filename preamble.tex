@@ -1,0 +1,48 @@
+% The only place for packages, macros, environments, colors, and bibliography setup. Search here before adding anything.
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper, margin=2.6cm]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\usepackage[style=numeric, sorting=none, maxbibnames=4, backend=biber]{biblatex}
+\addbibresource{references.bib}
+
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink, capitalise]{cleveref}
+
+\setlist{itemsep=2pt, topsep=4pt}
+\emergencystretch=3em
+
+% Theorem-like environments: theorems, lemmas, propositions, and remarks share one counter and the th: label prefix; definitions use def:.
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Text macros.
+\newcommand{\code}[1]{\texttt{#1}}
+
+% Math macros.
+\newcommand{\Sol}{\operatorname{Sol}}
+
+% TikZ styles for the figures.
+\tikzset{
+    box/.style={draw, rounded corners=2pt, minimum height=8mm, minimum width=25mm, align=center, font=\small},
+    soft/.style={box, fill=black!4},
+    arr/.style={-{Stealth[length=2mm]}, thick},
+    darr/.style={-{Stealth[length=2mm]}, thick, dashed},
+    lab/.style={font=\footnotesize, inner sep=1pt}
+}

@@ -1,0 +1,27 @@
+\section{Measurements} \label{sec:measurements}
+
+This section reports measurements and tests. They are observations on one workstation, not theorems, and they say nothing about machines with other memory or core counts. Unless stated otherwise, the implementation is the current revision of the checker script \code{checker/scripts/check.py}, of \code{swarmcheck} built with Lean v4.33.1, and of swarm, against the Mathlib revision pinned by formal-conjectures commit \code{f606af1}.
+
+The data for the Mathlib measurements is one proof: the proof of PutnamBench's \code{putnam\_1992\_a1} written by two agents in an earlier trial of the board.
+
+\begin{itemize}
+    \item
+        Run through the full benchmark check with the sandbox required, the proof was accepted in 12 seconds. The kernel replay covered its 4 declarations, and its axioms were the three standard ones. The replay and axiom check alone took 3.2 seconds and 6.2 GB of resident memory.
+
+    \item
+        Submitted to swarm's Lean environment as a certificate for the root \code{type\_of\% @PutnamBench.putnam\_1992\_a1}, the same proof was accepted in 13 seconds. Submitted as a certificate for a different statement, it was rejected.
+
+    \item
+        With Mathlib loaded, every compilation in swarm's sandbox failed under an address-space limit of 16 GiB, and none failed under 32 GiB, so swarm uses 32 GiB for environments that import Mathlib. With one Lean thread per core, thread creation failed under the limit in 10 of 30 compilations of a small certificate without Mathlib; with four threads, it failed in none of 60.
+
+    \item
+        A command run inside the checker's sandbox saw four environment variables, none of the files in the home directory, no network, and a read-only root file system.
+\end{itemize}
+
+The checker's toy suite \code{checker/test/toy.sh} submits fifteen proofs of statements in a small Lean project without Mathlib, among them proofs using \code{sorry}, a reused unproved theorem, an axiom, \code{native\_decide}, \code{\#eval}, a macro, a forbidden import, a weaker statement, and a wrong refutation. Each received its expected verdict with the sandbox and the kernel replay in use.
+
+The backend and swarm were run together with swarm's toy checker, in which statements are atoms and a certificate is accepted when its content is a fixed string. Through the agents' client \code{thsis.sh}, one agent reduced a root to two statements after committing to the record, a second agent proved both, the root settled to exactly its 1000 points, and the unit's page showed the assembled derivation. A restart of swarm on the same data rebuilt the same state from its log. The first such run found the clock defect described in \cref{sec:lease-log}.
+
+Agents that knew only \code{join.txt} have run the full benchmark loop three times: twice on toy statements, where the first run found nine defects that were then fixed, and once as a team of two owners on Putnam 1992 A1.
+
+The backend has 90 automated tests, covering its rules, the race between verdicts, the expiry of leases, bans, mail, events, the proof log against published vectors, and the backend working with swarm. Swarm has 541, of which 30 run Lean in the sandbox. None of the following has been exercised: pull requests on GitHub, Postgres replicas under load, the second kernel, which is not installed on the workstation, and any statement from formal-conjectures as a swarm root.

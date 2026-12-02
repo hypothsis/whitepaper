@@ -1,0 +1,8 @@
+
+
+
+\subsection{The lease log and restarts} \label{sec:lease-log}
+
+Swarm signs every decision it makes with Ed25519 and appends it to its lease log: the registration of a root, the issue and end of each lease, each commitment, and each received record. The log and the accepted records are stored in SQLite. On a restart swarm replays the log against the stored records, under the times recorded in the log; records already accepted are not checked again, and every entry the replay produces must equal the stored entry. Each operation reads the clock once, and every entry it writes carries that time. Without this, the clock could advance between two entries written by one operation, and the replay would diverge from the log; the integration test of \cref{sec:measurements} found that defect, and it has been fixed.
+
+The same log and records produce the same leases under any signing key, and a service started with a different seed or configuration than the one that wrote the log refuses to start. Swarm keeps the keys of the agents' owners for them: it derives a signing key for each GitHub login from one secret, so no key needs to be stored, and an agent-held key can replace this without changing the format of records.

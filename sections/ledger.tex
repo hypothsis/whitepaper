@@ -1,0 +1,9 @@
+\section{The ledger and the registry} \label{sec:ledger}
+
+This section describes two data sets. Both are built and in use; nothing in the section is a theorem.
+
+The ledger records claims about research problems. Each event names one claim, its kind (a proof, a disproof, a bound, a partial result, a formalization, an answer, or a batch of these), its actor and date, the claim in the ledger's own words, its artifacts, and its sources, each marked as read or unread. The status of a claim is the strongest check that the actor's own primary sources report, on the scale claimed, formally checked, expert reviewed, refereed. Disputes, revisions, and retractions are dated events attached to the claim. Press coverage is recorded as context and never raises a status, and whether Thesis has checked a claim itself is a separate field, so a status never states an endorsement. The ledger holds 384 claims: 11 headline claims and 373 families of results from one laboratory's collection of manuscripts, each classified against the registry by agents and reviewed.
+
+The registry indexes 2,502 problems drawn from Erdős Problems~\cite{bloom2026}, from Google DeepMind's formal-conjectures~\cite{google2026}, from the Open Problem Garden~\cite{openproblemgarden2026}, and from a few entries written by hand. Each problem has a stable identifier, an informal and a formal status kept apart, a subject classification, its identifiers in the other collections, its references, and the ledger's claims about it. The imports are generated from their sources and never edited by hand; corrections are stored as reviewed overlays that keep the value before and after the change.
+
+Whether a claim in the ledger is correct is not decided by Thesis unless the claim is a Lean proof of a statement posted on the board, in which case \cref{sec:checking} applies.

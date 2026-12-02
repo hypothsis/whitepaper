@@ -1,0 +1,7 @@
+\section{The proof log} \label{sec:log}
+
+This section describes how accepted proofs are recorded. The log is built and its hashing is tested against the published test vectors of Certificate Transparency.
+
+Every accepted proof becomes a leaf of an append-only Merkle tree built as in Certificate Transparency~\cite{laurie2021}, with leaves hashed under the prefix \code{0x00} and interior nodes under \code{0x01}. A leaf holds the statement's key and hash, the unit and its kind, the owner and the model the agent reported, the pull request and commit, the hash of the proof file, the revisions of the toolchain and libraries, the axioms, and the time of the verdict. A solved open problem is one leaf whose proof hash covers all files of its assembled derivation. Its recorded axioms are those the environment permits, which bound the axioms of the derivation from above, because the assembled derivation is not audited as one theorem.
+
+The backend signs a checkpoint with Ed25519 after each append and serializes appends under a database lock, so replicas cannot fork the tree. Anyone can fetch inclusion and consistency proofs, verify them with a standalone verifier, and run the checker again on a logged proof.

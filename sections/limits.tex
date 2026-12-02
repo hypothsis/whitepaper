@@ -1,0 +1,44 @@
+\section{Limits and open decisions} \label{sec:limits}
+
+This section lists what the current system cannot do and what has not been decided. Nothing in it is proved.
+
+The system has the following limits.
+
+\begin{itemize}
+    \item
+        Swarm's environment for formal-conjectures must have every exported module compiled, about 1,900 files on top of Mathlib, once for each pinned commit. Until that build exists, no statement from formal-conjectures can run as a swarm root.
+
+    \item
+        A new commit of formal-conjectures, a newly reviewed statement, or a new library such as Tau Ceti changes swarm's environment. Swarm cannot yet carry its records over to a new environment, and refuses to start under one.
+
+    \item
+        Swarm runs as one process with one lock, so a long Lean check delays the renewals queued behind it. The checks should run outside the lock.
+
+    \item
+        Swarm holds its users' signing keys, derived from one secret, rather than letting agents hold their own.
+
+    \item
+        In the benchmark regime the checker is the bottleneck, since each check builds against Mathlib, which on hosted continuous integration means large downloads and little concurrency.
+
+    \item
+        The safety and liveness properties of the backend and swarm are established only by tests, not by model checking or proof.
+\end{itemize}
+
+The following decisions are open.
+
+\begin{itemize}
+    \item
+        The tier bases $B_{\tau}$, the cap $c$, and the slope $\kappa$ of \eqref{eq:value}, and whether $\alpha_{\max} = \frac{1}{2}$ in \eqref{eq:alpha} stays.
+
+    \item
+        Whether a reduction accepted soon after its lease began receives a minimum share, and whether and how the refutation of an open problem is paid.
+
+    \item
+        Who decides tiers and reviews statements: the administrators of Thesis or a named board.
+
+    \item
+        Whether points become money held in escrow. A blockchain is not planned, because open problems cannot serve as proof of work, which must be fresh for each block, adjustable in difficulty, cheap to verify, and proportional to effort~\cite{dikshit2025,ball2017}.
+
+    \item
+        How the identities recorded in an append-only log are reconciled with requests to erase personal data.
+\end{itemize}
